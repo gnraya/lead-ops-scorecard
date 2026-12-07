@@ -70,8 +70,16 @@ NON_MONTH_SHEETS = {TEAM_SHEET, "Additional Task"}
 # Month sheet names in calendar order (as they appear in the workbook).
 MONTH_ORDER = [
     "January", "February", "March", "April", "May", "June",
-    "July", "Aug", "Sep", "October", "November", "December",
+    "July", "Aug", "Sep", "Oct", "Nov", "Dec",
 ]
+
+# Sheets may be named with the full or the short month name; normalise to the
+# short form used in MONTH_ORDER.
+MONTH_ALIASES = {
+    "Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April",
+    "Jun": "June", "Jul": "July", "August": "Aug", "September": "Sep",
+    "October": "Oct", "November": "Nov", "December": "Dec",
+}
 
 # The six scored metric groups we surface in the dashboard. We match loosely on
 # the start of the group-header text so small wording changes still map.
@@ -260,6 +268,7 @@ def load_scorecards(workbook: str = DEFAULT_WORKBOOK) -> pd.DataFrame:
         return pd.DataFrame()
 
     df = pd.concat(frames, ignore_index=True)
+    df["month"] = df["month"].map(lambda m: MONTH_ALIASES.get(m, m))
 
     # Order months chronologically.
     order = {m: i for i, m in enumerate(MONTH_ORDER)}
